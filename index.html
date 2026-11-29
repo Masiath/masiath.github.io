@@ -92,6 +92,7 @@ main{display:block;min-height:70vh}
 .entry:last-child{border-bottom:0;margin-bottom:0}
 .entry .kind{color:var(--muted);font-size:1rem}
 .entry p{margin-top:8px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}.figs figure{margin:0}.figs img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff}.figs figcaption{color:var(--muted);font-size:.93rem;line-height:1.4;margin-top:6px}@media (max-width:560px){.figs{grid-template-columns:1fr}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;list-style:none}
 .chips li{font-size:.93rem;background:var(--band);border-radius:4px;padding:1px 9px}
 .empty{border:1.5px dashed var(--line);border-radius:8px;padding:32px 20px;text-align:center;color:var(--muted)}
@@ -145,6 +146,7 @@ const PROJECTS = [
   text:"Simulation study of tunnel field effect transistors in Silvaco Atlas.",tools:["Silvaco Atlas","TCAD"]},
  {f:"tfet",id:"pndiode",title:"PN junction diode",kind:"Device simulation",
   text:"A silicon PN junction diode simulated in Silvaco Atlas, with forward bias up to 1&nbsp;V and reverse bias down to -5&nbsp;V.</p><p>The built-in potential came out at 0.751&nbsp;V, against 0.755&nbsp;V from a hand calculation. The ideality factor was 1.01 between 0.45 and 0.60&nbsp;V, and the peak field at 0&nbsp;V was 44.0&nbsp;kV/cm. Below about 0.3&nbsp;V recombination current raises the ideality factor, and above about 0.7&nbsp;V the diode enters high injection.</p><p>These simulation results haven't been compared with a measured device.",
+  figs:[["assets/pn-diode/forward-iv-log.png","Forward I-V on a log scale. The dashed line is an ideal n = 1 diode."],["assets/pn-diode/ideality-factor.png","Ideality factor against forward voltage."],["assets/pn-diode/bands-0v.png","Energy bands at 0 V."],["assets/pn-diode/field-0v.png","Electric field at 0 V."],["assets/pn-diode/tonyplot-forward-iv.png","Tonyplot: forward I-V. Atlas gives the cathode current, so it is negative here."],["assets/pn-diode/tonyplot-reverse-iv.png","Tonyplot: reverse I-V."],["assets/pn-diode/tonyplot-net-doping.png","Tonyplot: net doping, p type above and n type below."],["assets/pn-diode/tonyplot-mesh.png","Tonyplot: mesh."]],
   tools:["Silvaco Atlas","TCAD"],link:["View the deck, data and graphs on GitHub","https://github.com/Masiath/Silvaco-Atlas/tree/main/pn-diode"]},
  {f:"tfet",id:"schottky",title:"Schottky diode",kind:"Device simulation",
   text:"This project simulates an n-type silicon Schottky diode under forward bias in Silvaco Atlas. It compares two runs, with and without the surf.rec setting on the anode contact.</p><p>With surf.rec, the ideality factor is 1.000 and the apparent barrier is 0.804 eV. That is close to the 0.80 eV set in the model. Without it, the current is about 5.6 times higher at low voltage.</p><p>These simulation results haven't been compared with a measured device.",
@@ -200,7 +202,7 @@ const $=s=>document.querySelector(s);
 const out=u=>u[0]=="#"?"":' target="_blank" rel="noopener"';
 const ext=l=>!l?"":`<p><a href="${l[1]}"${out(l[1])}>${l[0]}</a></p>`;
 const tabs=(page,items,cur)=>`<div class="tabs">${items.map(([k,n])=>`<a href="#${page}${k?"-"+k:""}" aria-current="${k===cur}">${n}</a>`).join("")}</div>`;
-const entry=p=>`<article class="entry" id="p-${p.id}"><h3>${p.title}</h3><div class="kind">${p.kind}</div>${p.text?`<p>${p.text}</p>`:""}${p.mine?`<p><strong>My role:</strong> ${p.mine}</p>`:""}<ul class="chips">${p.tools.map(t=>`<li>${t}</li>`).join("")}</ul>${ext(p.link)}</article>`;
+const entry=p=>`<article class="entry" id="p-${p.id}"><h3>${p.title}</h3><div class="kind">${p.kind}</div>${p.text?`<p>${p.text}</p>`:""}${p.mine?`<p><strong>My role:</strong> ${p.mine}</p>`:""}${p.figs?`<p class="muted" style="margin:14px 0 -6px">Click a figure to open it larger.</p><div class="figs">${p.figs.map(([f,c])=>`<figure><a href="${f}" target="_blank" rel="noopener"><img src="${f}" alt="${c}" loading="lazy"></a><figcaption>${c}</figcaption></figure>`).join("")}</div>`:""}<ul class="chips">${p.tools.map(t=>`<li>${t}</li>`).join("")}</ul>${ext(p.link)}</article>`;
 const rows=a=>`<div class="rows">${a.map(([k,v])=>`<div><b>${k}</b><span>${v}</span></div>`).join("")}</div>`;
 const link=(n,u)=>`<a class="btn" href="${u}"${out(u)}>${n}</a>`;
 const profiles=link("GitHub","https://github.com/Masiath")+link("LinkedIn","https://linkedin.com/in/masiath")+link("ORCID","https://orcid.org/0009-0001-8919-3085")+link("YouTube","https://youtube.com/@masiath");
