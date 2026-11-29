@@ -143,7 +143,9 @@ const PROJECTS = [
   link:["View the figures and results on GitHub","https://github.com/Masiath/VLSI/tree/main/LevelShifter"]},
  {f:"tfet",id:"tfetthesis",title:"TCAD modelling of tunnel FETs",kind:"B.Sc. thesis, ongoing",
   text:"Simulation study of tunnel field effect transistors in Silvaco Atlas.",tools:["Silvaco Atlas","TCAD"]},
- {f:"tfet",id:"pndiode",title:"PN diode",kind:"Device simulation",text:"A silicon PN diode simulation in Silvaco Atlas.",tools:["Silvaco Atlas"]},
+ {f:"tfet",id:"pndiode",title:"PN junction diode",kind:"Device simulation",
+  text:"A silicon PN junction diode simulated in Silvaco Atlas, with forward bias up to 1&nbsp;V and reverse bias down to -5&nbsp;V.</p><p>The built-in potential came out at 0.751&nbsp;V, against 0.755&nbsp;V from a hand calculation. The ideality factor was 1.01 between 0.45 and 0.60&nbsp;V, and the peak field at 0&nbsp;V was 44.0&nbsp;kV/cm. Below about 0.3&nbsp;V recombination current raises the ideality factor, and above about 0.7&nbsp;V the diode enters high injection.</p><p>These simulation results haven't been compared with a measured device.",
+  tools:["Silvaco Atlas","TCAD"],link:["View the deck, data and graphs on GitHub","https://github.com/Masiath/Silvaco-Atlas/tree/main/pn-diode"]},
  {f:"tfet",id:"schottky",title:"Schottky diode",kind:"Device simulation",
   text:"This project simulates an n-type silicon Schottky diode under forward bias in Silvaco Atlas. It compares two runs, with and without the surf.rec setting on the anode contact.</p><p>With surf.rec, the ideality factor is 1.000 and the apparent barrier is 0.804 eV. That is close to the 0.80 eV set in the model. Without it, the current is about 5.6 times higher at low voltage.</p><p>These simulation results haven't been compared with a measured device.",
   tools:["Silvaco Atlas","TCAD"],link:["View the code and report on GitHub","https://github.com/Masiath/Silvaco-Atlas/tree/main/schottky-diode"]},
@@ -172,6 +174,13 @@ const TOOLS = [
  ["Machine learning with Python",["scikit-learn","NumPy","Pandas"]],
  ["Circuits and hardware",["Simulink","Proteus","Arduino Uno","ESP32"]],
  ["Writing, plotting and drawing",["LaTeX","Origin","AutoCAD"]]
+];
+/* University courses, grouped by area. */
+const COURSES = [
+ ["Semiconductor devices and materials",["Solid State Devices","Electrical Properties of Materials","Compound Semiconductor and Heterojunction Devices","Processing and Fabrication Technology"]],
+ ["Circuits and chip design",["VLSI I and II (with labs)","Analog Integrated Circuits","Digital Electronics I and II"]],
+ ["Photonics and fields",["Optoelectronics","Electromagnetics"]],
+ ["Power",["Power Electronics"]]
 ];
 /* My work by tool. Each group lists project ids from PROJECTS above. */
 const WORK = [
@@ -206,6 +215,9 @@ const codeLink=a=>a.some(t=>TOOL_LINKS[t])?`<p style="margin-top:10px"><a href="
 /* Technical toolkit on the home page and the Toolkit page. */
 const kit=page=>`<section class="kit"${page?"":' aria-labelledby="kit-h"'}><div class="wrap">${page?"":'<h2 id="kit-h">Technical toolkit</h2>'}<div class="kit-sheet">${TOOLS.map(([g,a])=>{const code=a.some(t=>TOOL_LINKS[t])?`<a class="kit-code" href="${ML_REPO}"${out(ML_REPO)}>My ML code on GitHub</a>`:"";return `<div class="kit-row"><h3>${g}</h3><div><p>${a.join(", ")}</p>${code}</div></div>`}).join("")}</div></div></section>`;
 
+/* Courses section, same datasheet look as the toolkit. */
+const courses=()=>`<section class="kit" aria-labelledby="courses-h"><div class="wrap"><h2 id="courses-h">Relevant courses</h2><p class="muted" style="margin:-8px 0 16px">B.Sc. in EEE, AUST</p><div class="kit-sheet">${COURSES.map(([g,a])=>`<div class="kit-row"><h3>${g}</h3><div><p>${a.join(", ")}</p></div></div>`).join("")}</div></div></section>`;
+
 /* "My work by tool" section. */
 const firstLine=t=>(t||"").split("</p>")[0].split(/(?<=\.)\s/)[0];
 const wcard=p=>`<article class="wcard"><h4>${p.title}</h4><div class="kind">${p.kind}</div><p>${p.mine?`<strong>My work:</strong> ${p.mine}`:firstLine(p.text)}</p><p class="wlinks"><a href="#projects-${p.f}-${p.id}">Read more</a>${p.link&&p.link[1][0]!="#"?`<a href="${p.link[1]}"${out(p.link[1])}>GitHub</a>`:""}</p></article>`;
@@ -222,6 +234,7 @@ home:()=>`<div class="band"><div class="wrap hero"><div>
 <div class="strip"><div class="wrap facts"><div><b>3.956 / 4.00</b><span>CGPA up to 7th semester</span></div><div><b>1 journal, 2 conference papers</b><span>Published or accepted</span></div></div></div>
 ${kit()}
 ${work()}
+${courses()}
 <div class="wrap cols"><div>
 <section><h2>Publications</h2>${["journal","conference"].map(k=>PUBS[k].map(p=>`<div class="item"><h3><a href="#publications-${k}">${p.title}</a></h3><p>${p.by} | ${p.short||p.venue} | ${p.status||"Journal"}</p></div>`).join("")).join("")}</section>
 <section><h2>Selected projects</h2>${PROJECTS.slice(0,2).map(p=>`<div class="item"><h3><a href="#projects-${p.f}">${p.title}</a></h3><p>${p.kind}. ${p.mine||""}</p></div>`).join("")}<div class="more"><span>Browse by field:</span>${Object.entries(FIELDS).map(([k,v])=>`<a href="#projects-${k}">${v.name}</a>`).join("")}</div></section>
@@ -251,7 +264,7 @@ blog:()=>shell("Blog","Notes on chips, devices and learning.",POSTS.length?POSTS
 
 about:()=>shell("About","Electrical and Electronic Engineering, Ahsanullah University of Science and Technology.",`<p style="max-width:42em">My research interests lie in semiconductor devices, chip design and photonics. In the longer term, I want to work on AI chip design.</p>
 <section class="sec"><h2>Skills</h2>${rows([["Chip design","RTL to GDSII flow, DRC and LVS verification"],["Device simulation","TCAD and semiconductor device modelling"],["Physical modelling","Transfer matrix method, finite element method"],["Data and modelling","Supervised machine learning"]])}<p class="muted"><a href="#tools">See my technical toolkit</a></p></section>
-<section class="sec"><h2>Education</h2>${rows([["Expected December 2026","B.Sc. in Electrical and Electronic Engineering, AUST, Dhaka. CGPA 3.956/4.00 up to 7th semester."],["Relevant courses","VLSI I and II with labs, Analog Integrated Circuits, Digital Electronics I and II, Electrical Properties of Materials, Processing and Fabrication Technology, Solid State Devices, Compound Semiconductor and Heterojunction Devices, Electromagnetics, Optoelectronics, Power Electronics"]])}</section>
+<section class="sec"><h2>Education</h2>${rows([["Expected December 2026","B.Sc. in Electrical and Electronic Engineering, AUST, Dhaka. CGPA 3.956/4.00 up to 7th semester."],["Relevant courses",COURSES.flatMap(c=>c[1]).join(", ")]])}</section>
 <section class="sec"><h2>Awards</h2>${rows([["Research grant","Ahsanullah Student Research Grant, competitively awarded for an independent research proposal."],["Scholarship","Full Free Scholarship at AUST for seven consecutive semesters (top 5% of students)."]])}</section>
 <section class="sec"><h2>Leadership and teaching</h2>${rows([["AUST Cybersecurity and AI Club","Co-founder and General Secretary, the second-ranking position in the club. I organise technical sessions and member activities."],["YouTube","Lecture style EEE videos, including an Analog IC Design playlist. <a href='https://youtube.com/@masiath' target='_blank' rel='noopener'>Visit the channel</a>"]])}</section>`),
 
