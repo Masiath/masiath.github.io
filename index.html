@@ -93,6 +93,7 @@ main{display:block;min-height:70vh}
 .entry .kind{color:var(--muted);font-size:1rem}
 .entry p{margin-top:8px}
 .figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}.figs figure{margin:0}.figs img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff}.figs figcaption{color:var(--muted);font-size:.93rem;line-height:1.4;margin-top:6px}@media (max-width:560px){.figs{grid-template-columns:1fr}}
+.plist{list-style:none;margin:0;padding:0;max-width:760px}.plist a{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 6px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}.plist a:hover,.plist a:focus-visible{background:var(--band)}.plist .pt{display:block;font-weight:700;color:var(--head)}.plist .pk{display:block;color:var(--muted);font-size:.97rem}.plist .go{font-size:1.6rem;line-height:1;color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;list-style:none}
 .chips li{font-size:.93rem;background:var(--band);border-radius:4px;padding:1px 9px}
 .empty{border:1.5px dashed var(--line);border-radius:8px;padding:32px 20px;text-align:center;color:var(--muted)}
@@ -203,13 +204,13 @@ const $=s=>document.querySelector(s);
 const out=u=>u[0]=="#"?"":' target="_blank" rel="noopener"';
 const ext=l=>!l?"":`<p><a href="${l[1]}"${out(l[1])}>${l[0]}</a></p>`;
 const tabs=(page,items,cur)=>`<div class="tabs">${items.map(([k,n])=>`<a href="#${page}${k?"-"+k:""}" aria-current="${k===cur}">${n}</a>`).join("")}</div>`;
-const entry=p=>`<article class="entry" id="p-${p.id}"><h3>${p.title}</h3><div class="kind">${p.kind}</div>${p.text?`<p>${p.text}</p>`:""}${p.mine?`<p><strong>My role:</strong> ${p.mine}</p>`:""}${p.figs?`<p class="muted" style="margin:14px 0 -6px">Click a figure to open it larger.</p><div class="figs">${p.figs.map(([f,c])=>`<figure><a href="${f}" target="_blank" rel="noopener"><img src="${f}" alt="${c}" loading="lazy"></a><figcaption>${c}</figcaption></figure>`).join("")}</div>`:""}<ul class="chips">${p.tools.map(t=>`<li>${t}</li>`).join("")}</ul>${ext(p.link)}</article>`;
+const entryBody=p=>`${p.text?`<p>${p.text}</p>`:""}${p.mine?`<p><strong>My role:</strong> ${p.mine}</p>`:""}${p.figs?`<p class="muted" style="margin:14px 0 -6px">Click a figure to open it larger.</p><div class="figs">${p.figs.map(([f,c])=>`<figure><a href="${f}" target="_blank" rel="noopener"><img src="${f}" alt="${c}" loading="lazy"></a><figcaption>${c}</figcaption></figure>`).join("")}</div>`:""}<ul class="chips">${p.tools.map(t=>`<li>${t}</li>`).join("")}</ul>${ext(p.link)}`;
 const rows=a=>`<div class="rows">${a.map(([k,v])=>`<div><b>${k}</b><span>${v}</span></div>`).join("")}</div>`;
 const link=(n,u)=>`<a class="btn" href="${u}"${out(u)}>${n}</a>`;
 const profiles=link("GitHub","https://github.com/Masiath")+link("LinkedIn","https://linkedin.com/in/masiath")+link("ORCID","https://orcid.org/0009-0001-8919-3085")+link("YouTube","https://youtube.com/@masiath");
 const backLink=`<a class="back" href="#home">‹ Back</a>`;
 const shell=(title,intro,body)=>`<div class="band"><div class="wrap title">${backLink}<h1>${title}</h1><p>${intro}</p></div></div><div class="wrap page">${body}</div>`;
-const projectHref=p=>`#projects-${p.f}-${p.id}`;
+const projectHref=p=>`#project-${p.id}`;
 const usedBy=t=>PROJECTS.filter(p=>p.tools.includes(t));
 
 const toolName=t=>TOOL_LINKS[t]?`<a href="${TOOL_LINKS[t]}"${out(TOOL_LINKS[t])}>${t}</a>`:t;
@@ -223,7 +224,7 @@ const courses=()=>`<section class="kit" aria-labelledby="courses-h"><div class="
 
 /* "My work by tool" section. */
 const firstLine=t=>(t||"").split("</p>")[0].split(/(?<=\.)\s/)[0];
-const wcard=p=>`<article class="wcard"><h4>${p.title}</h4><div class="kind">${p.kind}</div><p>${p.mine?`<strong>My work:</strong> ${p.mine}`:firstLine(p.text)}</p><p class="wlinks"><a href="#projects-${p.f}-${p.id}">Read more</a>${p.link&&p.link[1][0]!="#"?`<a href="${p.link[1]}"${out(p.link[1])}>GitHub</a>`:""}</p></article>`;
+const wcard=p=>`<article class="wcard"><h4>${p.title}</h4><div class="kind">${p.kind}</div><p>${p.mine?`<strong>My work:</strong> ${p.mine}`:firstLine(p.text)}</p><p class="wlinks"><a href="${projectHref(p)}">Read more</a>${p.link&&p.link[1][0]!="#"?`<a href="${p.link[1]}"${out(p.link[1])}>GitHub</a>`:""}</p></article>`;
 const work=()=>`<section class="work" aria-labelledby="work-h"><div class="wrap"><h2 id="work-h">My work by tool</h2>${WORK.map(([g,sub,ids])=>`<div class="work-group"><div><h3>${g}</h3><p>${sub}</p></div><div class="work-cards">${ids.map(i=>PROJECTS.find(p=>p.id===i)).filter(Boolean).map(wcard).join("")}</div></div>`).join("")}</div></section>`;
 
 const VIEW={
@@ -240,7 +241,7 @@ ${work()}
 ${courses()}
 <div class="wrap cols"><div>
 <section><h2>Publications</h2>${["journal","conference"].map(k=>PUBS[k].map(p=>`<div class="item"><h3><a href="#publications-${k}">${p.title}</a></h3><p>${p.by} | ${p.short||p.venue} | ${p.status||"Journal"}</p></div>`).join("")).join("")}</section>
-<section><h2>Selected projects</h2>${PROJECTS.slice(0,2).map(p=>`<div class="item"><h3><a href="#projects-${p.f}">${p.title}</a></h3><p>${p.kind}. ${p.mine||""}</p></div>`).join("")}<div class="more"><span>Browse by field:</span>${Object.entries(FIELDS).map(([k,v])=>`<a href="#projects-${k}">${v.name}</a>`).join("")}</div></section>
+<section><h2>Selected projects</h2>${PROJECTS.slice(0,2).map(p=>`<div class="item"><h3><a href="${projectHref(p)}">${p.title}</a></h3><p>${p.kind}. ${p.mine||""}</p></div>`).join("")}<div class="more"><span>Browse by field:</span>${Object.entries(FIELDS).map(([k,v])=>`<a href="#projects-${k}">${v.name}</a>`).join("")}</div></section>
 </div><div>
 <section><h2>Research interests</h2><ul class="plain"><li>Semiconductor devices and TCAD simulation</li><li>Chip design, from RTL to layout</li><li>Photonics, including plasmonic sensor modelling</li><li>Machine learning for scientific computing</li></ul></section>
 <section><h2>Leadership</h2><div class="item"><h3>AUST Cybersecurity and AI Club</h3><p>Co-founder and General Secretary, the second-ranking position in the club.</p></div></section>
@@ -248,7 +249,11 @@ ${courses()}
 </div></div>`,
 
 projects:s=>{const cur=FIELDS[s]?s:"";const keys=cur?[cur]:Object.keys(FIELDS);
-return shell("Projects","Grouped by field. Choose one to see only that work.",`${tabs("projects",[["","All"],...Object.entries(FIELDS).map(([k,v])=>[k,v.name])],cur)}${keys.map(k=>`<section class="sec"><h2>${FIELDS[k].name}</h2>${PROJECTS.filter(p=>p.f===k).map(entry).join("")}</section>`).join("")}`)},
+return shell("Projects","Grouped by field. Choose a project to read more about it.",`${tabs("projects",[["","All"],...Object.entries(FIELDS).map(([k,v])=>[k,v.name])],cur)}${keys.map(k=>`<section class="sec"><h2>${FIELDS[k].name}</h2><ul class="plist">${PROJECTS.filter(p=>p.f===k).map(p=>`<li><a href="${projectHref(p)}"><span><span class="pt">${p.title}</span><span class="pk">${p.kind}</span></span><span class="go" aria-hidden="true">&rsaquo;</span></a></li>`).join("")}</ul></section>`).join("")}`)},
+
+project:id=>{const p=PROJECTS.find(q=>q.id===id);
+if(!p)return `<div class="band"><div class="wrap title"><a class="back" href="#projects" data-back="projects">‹ Back</a><h1>Project not found</h1></div></div><div class="wrap page"><p><a href="#projects">See all projects</a></p></div>`;
+return `<div class="band"><div class="wrap title"><a class="back" href="#projects" data-back="projects">‹ Back</a><h1>${p.title}</h1><p>${p.kind}</p></div></div><div class="wrap page"><article class="entry" id="p-${p.id}">${entryBody(p)}</article></div>`},
 
 tools:()=>`<div class="band"><div class="wrap title">${backLink}<h1>Technical toolkit</h1><p>The software, languages and hardware I work with.</p></div></div>${kit(true)}${work()}<div class="page"></div>`,
 
@@ -279,16 +284,18 @@ if(!Object.values(BOOKS).some(b=>b.list.length)){delete PAGES.books;delete VIEW.
 if(!POSTS.length){delete PAGES.blog;delete VIEW.blog}
 $("#navlist").innerHTML=Object.entries(PAGES).map(([k,n])=>`<li><a href="#${k}" data-p="${k}">${n}</a></li>`).join("");
 const trail=[],spot={};let here=location.hash||"#home";
-function goBack(){trail.length>1?history.back():location.hash="home"}
+function goBack(fb){trail.length>1?history.back():location.hash=fb||"home"}
 function render(){
+  const old=location.hash.slice(1).split("-");
+  if(old[0]==="projects"&&old[2]&&PROJECTS.some(q=>q.id===old[2])){history.replaceState(null,"","#project-"+old[2]);here=location.hash}
   const h=location.hash||"#home";let wentBack=false;
   if(trail.length>1&&trail[trail.length-2]===h){trail.pop();wentBack=true}else if(trail[trail.length-1]!==h)trail.push(h);
   const [p,s,id]=location.hash.slice(1).split("-");const page=VIEW[p]?p:"home";
   $("#app").innerHTML=`<div class="view">${VIEW[page](s)}</div>`;
-  document.querySelectorAll("[data-p]").forEach(a=>a.dataset.p===page?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  document.querySelectorAll("[data-p]").forEach(a=>a.dataset.p===(page==="project"?"projects":page)?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   closeMenu();
   const target=id&&document.getElementById("p-"+id);
-  document.querySelectorAll(".back").forEach(a=>a.onclick=e=>{e.preventDefault();goBack()});
+  document.querySelectorAll(".back").forEach(a=>a.onclick=e=>{e.preventDefault();goBack(a.dataset.back)});
   if(wentBack&&spot[h]!=null)scrollTo(0,spot[h]);else if(target)target.scrollIntoView();else scrollTo(0,0);
   const c=$("#copy");if(c)c.onclick=()=>{const fail=()=>c.textContent="Select the address above to copy";try{navigator.clipboard.writeText(EMAIL).then(()=>c.textContent="Email copied",fail)}catch(e){fail()}};
 }
